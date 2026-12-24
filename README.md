@@ -12,6 +12,8 @@ Run **Qwen4-35B-A3B NVFP4** locally (with DFlash 2 speculative decoding, `131K` 
 ## Install
 
 ```bash
+git clone https://github.com/sebastianbrzustowicz/qwen4-local.git
+cd qwen4-local
 ./install.sh
 ```
 

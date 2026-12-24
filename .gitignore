@@ -7,7 +7,6 @@ data/
 docs/
 serve/
 tools/
-LICENSE
 THIRD_PARTY_LICENSES
 pyproject.toml
 uv.lock

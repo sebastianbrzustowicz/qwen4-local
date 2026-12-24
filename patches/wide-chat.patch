@@ -65,7 +65,7 @@
 +    const wb = root.querySelector("[data-wide]");
 +    if (wb) {
 +      wb.setAttribute("aria-pressed", String(wide));
-+      wb.title = wide ? "Panel boczny" : "Pełna szerokość";
++      wb.title = wide ? "Side drawer" : "Full width";
 +      wb.setAttribute("aria-label", wb.title);
 +    }
 +  }
@@ -77,9 +77,9 @@
      root = document.createElement("aside");
      root.id = "chat"; root.inert = true; root.setAttribute("data-i18n-aria-label", "chat.title");
 -    root.innerHTML = `<div class="chd"><span class="mw"><span class="mdl"></span><span class="pk" hidden></span><span class="cx" hidden></span></span><span class="grow"></span>`
-+    root.innerHTML = `<div class="resize-h" title="Przeciągnij, aby zmienić szerokość"></div>`
++    root.innerHTML = `<div class="resize-h" title="Drag to resize"></div>`
 +      + `<div class="chd"><span class="mw"><span class="mdl"></span><span class="pk" hidden></span><span class="cx" hidden></span></span><span class="grow"></span>`
-+      + `<button type="button" class="x wd" data-wide aria-pressed="false" title="Pełna szerokość" aria-label="Pełna szerokość"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10"/></svg></button>`
++      + `<button type="button" class="x wd" data-wide aria-pressed="false" title="Full width" aria-label="Full width"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10"/></svg></button>`
        + `<button type="button" class="x nw" data-new data-i18n-aria-label="chat.newChat" data-i18n-title="chat.newChat"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>`
        + `<button type="button" class="x" data-close data-i18n-aria-label="chat.close" data-i18n-title="chat.close"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`
        + `</div><div class="clog" role="log" aria-live="off"></div>`

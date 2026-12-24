@@ -39,7 +39,6 @@ stop_basalt() {
     fi
     rm -f "$BASALT_PIDFILE"
   fi
-  # Also stop any basalt serve process using this config
   if pgrep -f "$BASALT_DIR/bin/basalt.*basalt_config.json" >/dev/null 2>&1 || \
      pgrep -f "serve\.server.*basalt_config\.json" >/dev/null 2>&1; then
     pkill -f "$BASALT_DIR/bin/basalt.*basalt_config.json" 2>/dev/null || true
@@ -47,9 +46,9 @@ stop_basalt() {
     stopped=1
   fi
   if [[ "$stopped" -eq 1 ]]; then
-    echo "Zatrzymano serwer Basalt (zwolniono VRAM i RAM)."
+    echo "Stopped Basalt server (VRAM and RAM freed)."
   else
-    echo "Serwer Basalt nie był uruchomiony."
+    echo "Basalt server is not running."
   fi
 }
 
@@ -57,27 +56,27 @@ show_status() {
   local h
   h="$(is_healthy)"
   if [[ -z "$h" ]]; then
-    echo "Basalt: wyłączony"
+    echo "Basalt: stopped"
   elif echo "$h" | grep -q '"loaded": *true'; then
-    echo "Basalt: działa i załadowany ($BASALT_URL)"
+    echo "Basalt: running and loaded ($BASALT_URL)"
   else
-    echo "Basalt: uruchamianie/ładowanie ($h)"
+    echo "Basalt: starting/loading ($h)"
   fi
 }
 
 show_help() {
   cat <<EOF
-Użycie: qwen4 [opcje] [komenda]
+Usage: qwen4 [options] [command]
 
-  qwen4 [katalog|flagi]     Uruchamia Basalt (jeśli nie działa) + OpenCode TUI,
-                            a po wyjściu zamyka Basalt i zwalnia RAM/VRAM.
-  qwen4 --keep [...]        Jak wyżej, ale zostawia Basalt działający w tle.
-  qwen4 mini [flagi]        Uruchamia OpenCode w trybie mini (-m basalt/qwen4).
-  qwen4 run "prompt"        Jednorazowe zapytanie przez opencode run.
-  qwen4 web                 Uruchamia Basalt w tle i wyświetla adres Web UI.
-  qwen4 status              Sprawdza stan serwera Basalt.
-  qwen4 stop                Zatrzymuje serwer Basalt działający w tle.
-  qwen4 -h | --help         Pokazuje tę pomoc.
+  qwen4 [dir|flags]         Start Basalt (if not running) + OpenCode TUI,
+                            then stop Basalt on exit to free VRAM/RAM.
+  qwen4 --keep [...]        Same as above, but leave Basalt running in background.
+  qwen4 mini [flags]        Launch OpenCode in mini mode (-m basalt/qwen4).
+  qwen4 run "prompt"        Run a one-shot prompt via opencode run.
+  qwen4 web                 Start Basalt in the background and print Web UI URL.
+  qwen4 status              Show Basalt server status.
+  qwen4 stop                Stop a running background Basalt server.
+  qwen4 -h | --help         Show this help message.
 EOF
 }
 
@@ -112,7 +111,7 @@ BASALT_PID=""
 cleanup() {
   if [[ "$STARTED_BY_US" -eq 1 && "$KEEP_ALIVE" -eq 0 && -n "$BASALT_PID" ]]; then
     echo ""
-    echo "Zamykanie serwera Basalt..."
+    echo "Stopping Basalt server..."
     kill -TERM "$BASALT_PID" 2>/dev/null || true
     for _ in $(seq 1 20); do
       kill -0 "$BASALT_PID" 2>/dev/null || break
@@ -128,12 +127,12 @@ trap cleanup EXIT INT TERM
 
 ensure_basalt() {
   if is_loaded; then
-    echo "Basalt już działa ($BASALT_URL) — podłączam się."
+    echo "Basalt is already running ($BASALT_URL) — attaching."
     return 0
   fi
 
   if [[ -z "$(is_healthy)" ]]; then
-    echo "Uruchamiam serwer Basalt (Qwen4-35B-A3B NVFP4)..."
+    echo "Starting Basalt server (Qwen4-35B-A3B NVFP4)..."
     (
       cd "$BASALT_DIR"
       setsid "$BASALT_BIN" serve --config "$BASALT_CFG" </dev/null >"$BASALT_LOG" 2>&1 &
@@ -142,18 +141,18 @@ ensure_basalt() {
     BASALT_PID="$(cat "$BASALT_PIDFILE")"
     STARTED_BY_US=1
   else
-    echo "Basalt jest w trakcie ładowania..."
+    echo "Basalt is currently loading..."
   fi
 
-  printf "Ładowanie modelu"
+  printf "Loading model"
   for _ in $(seq 1 180); do
     if is_loaded; then
-      echo " — gotowe! ($BASALT_URL)"
+      echo " — ready! ($BASALT_URL)"
       return 0
     fi
     if [[ "$STARTED_BY_US" -eq 1 ]] && ! kill -0 "$BASALT_PID" 2>/dev/null; then
-      echo " — BŁĄD!"
-      echo "Serwer Basalt zakończył się niespodziewanie. Ostatnie linie logu ($BASALT_LOG):"
+      echo " — FAILED!"
+      echo "Basalt exited unexpectedly. Last log lines ($BASALT_LOG):"
       tail -n 25 "$BASALT_LOG" 2>/dev/null || true
       exit 1
     fi
@@ -161,7 +160,7 @@ ensure_basalt() {
     sleep 1
   done
 
-  echo " — przekroczono czas oczekiwania!"
+  echo " — timed out!"
   tail -n 25 "$BASALT_LOG" 2>/dev/null || true
   exit 1
 }
@@ -170,12 +169,12 @@ if [[ "${1:-}" == "web" ]]; then
   KEEP_ALIVE=1
   ensure_basalt
   echo "Web UI: $BASALT_URL/"
-  echo "Aby zatrzymać później: qwen4 stop"
+  echo "To stop later: qwen4 stop"
   exit 0
 fi
 
 if [[ -z "$OPENCODE_BIN" || ! -x "$OPENCODE_BIN" ]]; then
-  echo "Nie znaleziono opencode ($OPENCODE_BIN)." >&2
+  echo "OpenCode binary not found ($OPENCODE_BIN)." >&2
   exit 1
 fi
 
