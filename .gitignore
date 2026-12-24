@@ -1,8 +1,16 @@
 # Model weights & Hugging Face cache (33 GB)
 models/
 
-# Prebuilt Basalt binaries (downloaded automatically by install.sh)
+# Basalt release files (downloaded automatically by install.sh)
 bin/
+data/
+docs/
+serve/
+tools/
+LICENSE
+THIRD_PARTY_LICENSES
+pyproject.toml
+uv.lock
 
 # Local Python environment & uv tool
 .venv/

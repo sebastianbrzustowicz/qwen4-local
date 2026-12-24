@@ -16,7 +16,7 @@ Run **Qwen4-35B-A3B NVFP4** locally (with DFlash 2 speculative decoding, `131K` 
 ```
 
 The script automatically:
-1. downloads prebuilt **Basalt** binaries (`bin/`) if missing,
+1. downloads the **Basalt** release (`v0.11.0`) if missing and applies the wider Web UI chat patch,
 2. installs `uv` (into `.tools/`) and creates the `.venv` environment,
 3. downloads `Qwen4-35B-A3B-NVFP4.basalt` (~32 GiB) into `models/`,
 4. links the `qwen4` command to `~/.local/bin/qwen4`,

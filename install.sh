@@ -15,13 +15,21 @@ OPENCODE_CFG="$HOME/.config/opencode/opencode.json"
 
 echo "==> Katalog instalacji: $SCRIPT_DIR"
 
-# 0. Binarki Basalt (jeśli brak po git clone)
-if [[ ! -x "$SCRIPT_DIR/bin/basalt" ]]; then
-  echo "==> Pobieram binarki Basalt (${BASALT_VERSION})..."
+# 0. Paczka Basalt (jeśli brak po git clone)
+if [[ ! -x "$SCRIPT_DIR/bin/basalt" || ! -d "$SCRIPT_DIR/serve" || ! -f "$SCRIPT_DIR/pyproject.toml" ]]; then
+  echo "==> Pobieram Basalt (${BASALT_VERSION})..."
   TMP_TAR="$(mktemp /tmp/basalt-XXXXXX.tar.gz)"
   curl -fL --progress-bar -o "$TMP_TAR" "$BASALT_URL"
-  tar -xzf "$TMP_TAR" --strip-components=1 -C "$SCRIPT_DIR" --wildcards "*/bin/*"
+  tar -xzf "$TMP_TAR" --strip-components=1 -C "$SCRIPT_DIR" --exclude="*/README.md"
   rm -f "$TMP_TAR"
+fi
+
+# 0b. Opcjonalny patch na szerszy/pełnoekranowy czat w Web UI
+if [[ -f "$SCRIPT_DIR/patches/wide-chat.patch" ]] && ! grep -q "resize-h" "$SCRIPT_DIR/serve/web/app.css" 2>/dev/null; then
+  echo "==> Nakładam patch na Web UI (wide-chat.patch)..."
+  git apply --directory=. "$SCRIPT_DIR/patches/wide-chat.patch" 2>/dev/null \
+    || patch -p1 -d "$SCRIPT_DIR" < "$SCRIPT_DIR/patches/wide-chat.patch" \
+    || echo "Uwaga: nie udało się nałożyć wide-chat.patch (pomijam)."
 fi
 
 # 1. uv
