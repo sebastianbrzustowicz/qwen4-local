@@ -1,13 +1,13 @@
-# Qwen4-35B-A3B (local · Basalt + OpenCode)
+# Qwen4-35B-A3B (Local · Basalt + OpenCode)
 
-Lokalne uruchamianie modelu **Qwen4-35B-A3B NVFP4** (z DFlash 2, kontekstem `131K` i `reasoning-effort: xhigh`) przez silnik [Basalt](https://github.com/jesdga95/basalt) + agenta **OpenCode** jedną komendą `qwen4`.
+Run **Qwen4-35B-A3B NVFP4** locally (with DFlash 2 speculative decoding, `131K` context, and `reasoning-effort: xhigh`) using [Basalt](https://github.com/jesdga95/basalt) and **OpenCode** with a single `qwen4` command.
 
-## Wymagania
+## Requirements
 
-- Linux x86-64 + karta NVIDIA **RTX 50 (Blackwell, `sm_120`)** ze sterownikiem R580+
-- Zainstalowane `libcublas.so.13` (CUDA 13)
-- ~32 GB RAM i ~35 GB wolnego miejsca na dysku
-- [OpenCode](https://opencode.ai) (do trybu agentowego)
+- Linux x86-64 + NVIDIA **RTX 50 (Blackwell, `sm_120`, 12 GB+ VRAM)** with R580+ driver
+- `libcublas.so.13` (CUDA 13)
+- ~32 GB RAM and ~35 GB free disk space
+- [OpenCode](https://opencode.ai) (for the coding agent)
 
 ## Install
 
@@ -15,31 +15,31 @@ Lokalne uruchamianie modelu **Qwen4-35B-A3B NVFP4** (z DFlash 2, kontekstem `131
 ./install.sh
 ```
 
-Skrypt automatycznie:
-1. pobiera binarki **Basalt** (`bin/`), jeśli ich brakuje,
-2. instaluje `uv` (do `.tools/`) i tworzy środowisko `.venv`,
-3. pobiera model `Qwen4-35B-A3B-NVFP4.basalt` (~32 GiB) do `models/`,
-4. dodaje komendę `qwen4` do `~/.local/bin/qwen4`,
-5. dopisuje providera `basalt/qwen4` do `~/.config/opencode/opencode.json` i uruchamia `basalt doctor`.
+The script automatically:
+1. downloads prebuilt **Basalt** binaries (`bin/`) if missing,
+2. installs `uv` (into `.tools/`) and creates the `.venv` environment,
+3. downloads `Qwen4-35B-A3B-NVFP4.basalt` (~32 GiB) into `models/`,
+4. links the `qwen4` command to `~/.local/bin/qwen4`,
+5. registers the `basalt/qwen4` provider in `~/.config/opencode/opencode.json` and runs `basalt doctor`.
 
 ## Start
 
-Z dowolnego katalogu projektu:
+From any project directory:
 
 ```bash
 qwen4
 ```
 
-Uruchamia serwer Basalt, otwiera **OpenCode** w bieżącym katalogu, a po wyjściu automatycznie zamyka serwer i zwalnia VRAM/RAM.
+Starts the Basalt server, opens **OpenCode** in the current directory, and automatically stops the server on exit to free VRAM and RAM.
 
-Pozostałe warianty:
-- `qwen4 --keep` — zostawia serwer Basalt działający w tle po zamknięciu OpenCode
-- `qwen4 mini` — tryb *mini* OpenCode (`-m basalt/qwen4`)
-- `qwen4 run "zadanie"` — pojedyncze polecenie z terminala
-- `qwen4 web` — uruchamia tylko serwer + Web UI (`http://127.0.0.1:8080/`)
-- `qwen4 status` / `qwen4 stop` — sprawdzenie lub zatrzymanie serwera w tle
+Other options:
+- `qwen4 --keep` — keep the Basalt server running in the background after closing OpenCode
+- `qwen4 mini` — launch OpenCode in *mini* mode (`-m basalt/qwen4`)
+- `qwen4 run "task"` — run a one-shot prompt from the terminal
+- `qwen4 web` — start only the server + Web UI (`http://127.0.0.1:8080/`)
+- `qwen4 status` / `qwen4 stop` — check or stop a background server
 
-## Endpointy (gdy serwer działa)
+## Endpoints (while running)
 
 - **Web UI:** `http://127.0.0.1:8080/`
 - **OpenAI API:** `http://127.0.0.1:8080/v1` (model: `qwen4`)
