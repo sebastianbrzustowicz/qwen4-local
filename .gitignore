@@ -1,0 +1,19 @@
+# Model weights & Hugging Face cache (33 GB)
+models/
+
+# Prebuilt Basalt binaries (downloaded automatically by install.sh)
+bin/
+
+# Local Python environment & uv tool
+.venv/
+.tools/
+__pycache__/
+*.py[cod]
+
+# Runtime logs, PID & usage totals
+basalt.log
+.basalt.pid
+basalt_config.totals.json
+
+# Scratch / local test outputs
+index*.html
